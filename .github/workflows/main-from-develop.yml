@@ -1,0 +1,20 @@
+name: main-from-develop
+on:
+  pull_request:
+    branches: [main]
+permissions: {}
+jobs:
+  source-branch:
+    name: source-branch-is-develop
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only develop (from this repo) may merge into main
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          if [ "$HEAD_REF" != develop ] || [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "PRs into main must come from develop in $THIS_REPO (got $HEAD_REPO:$HEAD_REF)"
+            exit 1
+          fi
